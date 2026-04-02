@@ -172,6 +172,8 @@ class Dashboard extends Component
      */
     public function bulkDownload(array $ids)
     {
+        set_time_limit(300); // Allow up to 5 minutes to download/zip files
+
         if (empty($ids)) {
             $this->dispatch('toast', ['message' => 'Pilih item terlebih dahulu.', 'type' => 'error']);
             return;
@@ -189,6 +191,13 @@ class Dashboard extends Component
         $downloadsPath = storage_path('app/public/downloads');
         if (!file_exists($downloadsPath)) {
             mkdir($downloadsPath, 0755, true);
+        } else {
+            // Clean up old temporary files older than 1 hour
+            foreach (glob($downloadsPath . '/*') as $file) {
+                if (is_file($file) && filemtime($file) < time() - 3600) {
+                    @unlink($file);
+                }
+            }
         }
 
         // If only 1 file is selected
@@ -202,7 +211,7 @@ class Dashboard extends Component
 
                 if ($tmpFile && file_exists($tmpFile)) {
                     $downloadName = basename($tmpFile);
-                    return response()->download($tmpFile, $downloadName)->deleteFileAfterSend(true);
+                    return response()->download($tmpFile, $downloadName);
                 }
 
                 // Fallback: open in new tab if download fails
@@ -310,7 +319,7 @@ class Dashboard extends Component
         }
 
         if ($addedFiles > 0 && file_exists($zipFile)) {
-            return response()->download($zipFile)->deleteFileAfterSend(true);
+            return response()->download($zipFile);
         } else {
             $this->dispatch('toast', ['message' => 'Gagal membuat file ZIP. Ekstensi zip mungkin tidak aktif.', 'type' => 'error']);
         }
