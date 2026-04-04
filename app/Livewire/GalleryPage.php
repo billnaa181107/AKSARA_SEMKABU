@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Gallery as GalleryModel;
+use App\Models\Student;
+use App\Models\User;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -93,11 +95,20 @@ class GalleryPage extends Component
 
         $lightboxItem = $this->lightboxId ? GalleryModel::find($this->lightboxId) : null;
 
+        // Fetch students grouped by class (user account)
+        $studentsByClass = User::has('students')
+            ->with(['students' => function ($q) {
+                $q->orderBy('name');
+            }])
+            ->orderBy('name')
+            ->get();
+
         return view('livewire.gallery-page', [
             'items' => $query->paginate(12),
             'categories' => $categories,
             'lightboxItem' => $lightboxItem,
             'totalItems' => GalleryModel::count(),
+            'studentsByClass' => $studentsByClass,
         ]);
     }
 }
