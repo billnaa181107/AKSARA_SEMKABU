@@ -310,7 +310,7 @@
                             @if($photo)
                                 <img src="{{ $photo->temporaryUrl() }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
                             @elseif($existingPhoto)
-                                <img src="{{ Storage::disk('public')->url($existingPhoto) }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
+                                <img src="{{ asset('storage/' . $existingPhoto) }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
                             @endif
                             <div class="flex-1">
                                 <input type="file" wire:model="photo" accept="image/*" class="w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary-500/10 file:text-primary-400 hover:file:bg-primary-500/20 file:transition-all">

@@ -36,6 +36,6 @@ class Student extends Model
             return null;
         }
         
-        return Storage::disk('public')->url($this->photo_path);
+        return asset('storage/' . $this->photo_path);
     }
 }
