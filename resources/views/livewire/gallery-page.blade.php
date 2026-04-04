@@ -520,107 +520,30 @@
                             <div class="flex-1 h-px bg-gradient-to-r {{ $classIndex % 3 === 0 ? 'from-primary-500/30' : ($classIndex % 3 === 1 ? 'from-emerald-500/30' : 'from-purple-500/30') }} to-transparent"></div>
                         </div>
 
-                        {{-- Student Cards Marquee Slider --}}
-                        <div class="marquee-container">
-                            <div class="marquee-track {{ $classIndex % 2 === 0 ? 'marquee-left' : 'marquee-right' }}">
-                                {{-- First set of cards --}}
+                        {{-- Student Cards --}}
+                        @if($classUser->students->count() >= 5)
+                            {{-- Marquee Slider for 5+ students --}}
+                            <div class="marquee-container">
+                                <div class="marquee-track {{ $classIndex % 2 === 0 ? 'marquee-left' : 'marquee-right' }}">
+                                    @for($dupeSet = 0; $dupeSet < 2; $dupeSet++)
+                                        @foreach($classUser->students as $student)
+                                            <div class="student-card group flex-shrink-0 w-56 sm:w-64" @if($dupeSet === 1) aria-hidden="true" @else wire:key="student-{{ $student->id }}" @endif>
+                                                @include('livewire._student-card', ['student' => $student])
+                                            </div>
+                                        @endforeach
+                                    @endfor
+                                </div>
+                            </div>
+                        @else
+                            {{-- Static grid for few students --}}
+                            <div class="flex flex-wrap justify-center gap-4">
                                 @foreach($classUser->students as $student)
-                                    <div class="student-card group flex-shrink-0 w-56 sm:w-64" wire:key="student-{{ $student->id }}">
-                                        <div class="relative glass rounded-2xl overflow-hidden border border-slate-700/50 hover:border-slate-600/70 transition-all duration-500 hover:shadow-2xl hover:shadow-primary-500/10 hover:-translate-y-2">
-                                            {{-- Photo --}}
-                                            <div class="relative aspect-[3/4] bg-slate-800 overflow-hidden">
-                                                @if($student->photo_url)
-                                                    <img
-                                                        src="{{ $student->photo_url }}"
-                                                        alt="{{ $student->name }}"
-                                                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                                        loading="lazy"
-                                                    >
-                                                @else
-                                                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-                                                        <div class="w-20 h-20 rounded-full bg-slate-700/50 border border-slate-600/50 flex items-center justify-center">
-                                                            <svg class="w-10 h-10 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                                            </svg>
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                {{-- Gradient Overlay --}}
-                                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80"></div>
-
-                                                {{-- Instagram Badge --}}
-                                                @if($student->instagram)
-                                                    <a href="https://instagram.com/{{ ltrim($student->instagram, '@') }}" target="_blank" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 shadow-lg hover:scale-110">
-                                                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                                                        </svg>
-                                                    </a>
-                                                @endif
-                                            </div>
-
-                                            {{-- Info --}}
-                                            <div class="relative z-10 p-4 -mt-12">
-                                                <h4 class="text-sm font-bold text-white truncate drop-shadow-lg">{{ $student->name }}</h4>
-                                                @if($student->quote)
-                                                    <p class="text-xs text-slate-400 mt-1.5 line-clamp-2 italic leading-relaxed">"{{ $student->quote }}"</p>
-                                                @endif
-                                                @if($student->instagram)
-                                                    <p class="text-xs text-primary-400/80 mt-1 truncate">{{ $student->instagram }}</p>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-
-                                {{-- Duplicate set for seamless loop --}}
-                                @foreach($classUser->students as $student)
-                                    <div class="student-card group flex-shrink-0 w-56 sm:w-64" aria-hidden="true">
-                                        <div class="relative glass rounded-2xl overflow-hidden border border-slate-700/50 hover:border-slate-600/70 transition-all duration-500 hover:shadow-2xl hover:shadow-primary-500/10 hover:-translate-y-2">
-                                            {{-- Photo --}}
-                                            <div class="relative aspect-[3/4] bg-slate-800 overflow-hidden">
-                                                @if($student->photo_url)
-                                                    <img
-                                                        src="{{ $student->photo_url }}"
-                                                        alt="{{ $student->name }}"
-                                                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                                        loading="lazy"
-                                                    >
-                                                @else
-                                                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-                                                        <div class="w-20 h-20 rounded-full bg-slate-700/50 border border-slate-600/50 flex items-center justify-center">
-                                                            <svg class="w-10 h-10 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                                            </svg>
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80"></div>
-
-                                                @if($student->instagram)
-                                                    <a href="https://instagram.com/{{ ltrim($student->instagram, '@') }}" target="_blank" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 shadow-lg hover:scale-110">
-                                                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                                                        </svg>
-                                                    </a>
-                                                @endif
-                                            </div>
-
-                                            <div class="relative z-10 p-4 -mt-12">
-                                                <h4 class="text-sm font-bold text-white truncate drop-shadow-lg">{{ $student->name }}</h4>
-                                                @if($student->quote)
-                                                    <p class="text-xs text-slate-400 mt-1.5 line-clamp-2 italic leading-relaxed">"{{ $student->quote }}"</p>
-                                                @endif
-                                                @if($student->instagram)
-                                                    <p class="text-xs text-primary-400/80 mt-1 truncate">{{ $student->instagram }}</p>
-                                                @endif
-                                            </div>
-                                        </div>
+                                    <div class="student-card group w-56 sm:w-64" wire:key="student-{{ $student->id }}">
+                                        @include('livewire._student-card', ['student' => $student])
                                     </div>
                                 @endforeach
                             </div>
-                        </div>
+                        @endif
                     </div>
                 @endforeach
             </div>
