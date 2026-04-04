@@ -310,7 +310,7 @@
                             @if($photo)
                                 <img src="{{ $photo->temporaryUrl() }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
                             @elseif($existingPhoto)
-                                <img src="{{ Storage::url($existingPhoto) }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
+                                <img src="{{ Storage::disk('public')->url($existingPhoto) }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700">
                             @endif
                             <div class="flex-1">
                                 <input type="file" wire:model="photo" accept="image/*" class="w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary-500/10 file:text-primary-400 hover:file:bg-primary-500/20 file:transition-all">
@@ -322,9 +322,9 @@
 
                     <div class="pt-4 flex gap-3">
                         <button type="button" wire:click="closeFormModal" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-700 text-slate-300 text-sm font-medium hover:bg-slate-800 transition-all">Batal</button>
-                        <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-500 text-white text-sm font-medium transition-all shadow-[0_0_20px_rgba(14,165,233,0.3)]">
-                            <span wire:loading.remove wire:target="save">Simpan Data</span>
-                            <span wire:loading wire:target="save" class="flex items-center justify-center gap-2">
+                        <button type="submit" wire:loading.attr="disabled" class="flex-1 py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-500 text-white text-sm font-medium transition-all shadow-[0_0_20px_rgba(14,165,233,0.3)] disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span wire:loading.remove wire:target="save, photo">Simpan Data</span>
+                            <span wire:loading wire:target="save, photo" class="flex items-center justify-center gap-2">
                                 <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                                 Menyimpan...
                             </span>
