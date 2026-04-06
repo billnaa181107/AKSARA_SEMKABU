@@ -5,6 +5,7 @@
     {{-- Main Container --}}
     <div class="flex flex-col min-h-screen">
         
+    
         {{-- Sidebar --}}
         <!-- Sidebar (Instagram style) -->
         
