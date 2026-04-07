@@ -95,6 +95,23 @@ class GalleryPage extends Component
 
         $lightboxItem = $this->lightboxId ? GalleryModel::find($this->lightboxId) : null;
 
+        // Build a separate query for gallery grouped by class (category)
+        $galleryByClassQuery = GalleryModel::query()->latest();
+        if ($this->filter) {
+            $galleryByClassQuery->where('type', $this->filter);
+        }
+        if ($this->album) {
+            $galleryByClassQuery->where('album', $this->album);
+        }
+
+        // Group gallery items by category (class)
+        $galleryByClass = $galleryByClassQuery->get()->groupBy('category')->sortKeys();
+
+        // If a specific category is selected, only show that one
+        if ($this->category) {
+            $galleryByClass = $galleryByClass->only([$this->category]);
+        }
+
         // Fetch students grouped by class (user account)
         $studentsByClass = User::has('students')
             ->with(['students' => function ($q) {
@@ -109,6 +126,7 @@ class GalleryPage extends Component
             'lightboxItem' => $lightboxItem,
             'totalItems' => GalleryModel::count(),
             'studentsByClass' => $studentsByClass,
+            'galleryByClass' => $galleryByClass,
         ]);
     }
 }

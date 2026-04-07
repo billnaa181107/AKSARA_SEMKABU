@@ -1,4 +1,4 @@
-<div class="min-h-screen crew-treasure-map" x-data="{ mobileMenu: false }">
+<div class="min-h-screen crew-treasure-map overflow-x-hidden" x-data="{ mobileMenu: false }">
     {{-- Navigation --}}
     <header class="fixed top-0 left-0 right-0 z-40 glass border-b border-amber-900/30 transition-all duration-300" style="background: rgba(44, 24, 8, 0.85); backdrop-filter: blur(16px);">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

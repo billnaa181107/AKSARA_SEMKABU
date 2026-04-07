@@ -1,4 +1,4 @@
-<div class="min-h-screen">
+<div class="min-h-screen overflow-x-hidden">
     {{-- Navigation --}}
     <header class="fixed top-0 left-0 right-0 z-40 glass border-b border-slate-800/50 transition-all duration-300">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,12 +44,12 @@
                 <a href="/" wire:navigate class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Beranda</a>
                 <a href="#tentang-kami" @click="mobileMenu = false" class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Tentang Kami</a>
                 <a href="#gallery" @click="mobileMenu = false" class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Galeri</a>
-                <a href="#data-siswa" @click="mobileMenu = false" class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Data Siswa</a>
+                <a href="#data-siswa" @click="mobileMenu = false" class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Siswa</a>
                 <a href="/crew" wire:navigate class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Crew</a>
                 @auth
                     <a href="{{ route('admin.dashboard') }}" wire:navigate class="block px-4 py-2 text-sm text-primary-300 hover:text-white hover:bg-primary-500/10 rounded-lg transition-colors">Dashboard</a>
                 @else
-                    <a href="{{ route('login') }}" wire:navigate class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Login Admin</a>
+                    <a href="{{ route('login') }}" wire:navigate class="block px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Login</a>
                 @endauth
             </div>
         </nav>
@@ -275,12 +275,16 @@
         <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent"></div>
     </section>
 
-    {{-- Gallery Section - Masonry/Mosaic Layout --}}
+    {{-- Gallery Section - Per Class with Photo Frame Slider --}}
     <section id="gallery" class="relative py-20 px-4 sm:px-6 lg:px-8 mesh-gradient">
         <div class="max-w-7xl mx-auto">
             {{-- Section Header --}}
             <div class="text-center mb-12">
-                <h2 class="text-3xl sm:text-4xl font-bold font-serif text-white">
+                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-slate-800/40 border border-slate-700/30 text-xs text-slate-300 backdrop-blur-md mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-400 animate-pulse-soft"></span>
+                    Galeri Kenangan
+                </div>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold font-serif text-white mb-4">
                     Galeri <span class="gradient-text">Kenangan</span>
                 </h2>
                 <p class="text-slate-400 mt-3 max-w-lg mx-auto text-sm sm:text-base">Telusuri koleksi foto dan video kenangan bersama teman-teman sekolah</p>
@@ -348,129 +352,302 @@
                 </div>
             </div>
 
-            {{-- Swiper Gallery Slider --}}
-            <div wire:loading.remove 
-                 wire:key="slider-wrapper-{{ md5($items->pluck('id')->join(',') . $items->currentPage()) }}"
-            >
-                <div class="relative w-full max-w-6xl mx-auto py-10" x-data="{ swiper: null, initSlider() { setTimeout(() => { const swiperEl = this.$el.querySelector('.gallery-swiper'); if (!swiperEl) return; this.swiper = new Swiper(swiperEl, { effect: 'slide', grabCursor: true, slidesPerView: 1, spaceBetween: 20, speed: 800, loop: false, pagination: { el: this.$el.querySelector('.swiper-pagination'), clickable: true, dynamicBullets: true, }, navigation: { nextEl: this.$el.querySelector('.swiper-button-next'), prevEl: this.$el.querySelector('.swiper-button-prev'), }, keyboard: { enabled: true, }, autoplay: { delay: 5000, disableOnInteraction: true, pauseOnMouseEnter: true } }); }, 50); } }" x-init="initSlider()" wire:ignore>
-                <div class="swiper gallery-swiper rounded-[2rem] overflow-hidden shadow-2xl border border-slate-700/50">
-                    <div class="swiper-wrapper">
-                        @forelse($items as $index => $item)
-                            <div
-                                class="swiper-slide group cursor-pointer relative"
-                                wire:click="openLightbox({{ $item->id }})"
-                                wire:key="slide-{{ $item->id }}"
-                            >
-                                {{-- Media Container (16:9 Aspect Ratio) --}}
-                                <div class="relative w-full aspect-video bg-slate-900">
-                                    @if($item->isPhoto())
-                                        @if($item->isGoogleDrive())
-                                            <img
-                                                src="{{ $item->getDisplayUrl() }}"
-                                                alt="{{ $item->title }}"
-                                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                                loading="lazy"
-                                                referrerpolicy="no-referrer"
-                                                onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22720%22><rect fill=%22%231e293b%22 width=%221280%22 height=%22720%22/><text fill=%22%2394a3b8%22 font-size=%2220%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22>Gagal memuat gambar</text></svg>';"
+            {{-- Gallery Per Class --}}
+            <div wire:loading.remove class="space-y-20">
+                @forelse($galleryByClass as $className => $classItems)
+                    <div class="animate-on-scroll" wire:key="gallery-class-{{ $loop->index }}">
+                        {{-- Class Title --}}
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br {{ $loop->index % 3 === 0 ? 'from-primary-500/30 to-primary-600/30 border-primary-500/30' : ($loop->index % 3 === 1 ? 'from-emerald-500/30 to-emerald-600/30 border-emerald-500/30' : 'from-purple-500/30 to-purple-600/30 border-purple-500/30') }} border flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 {{ $loop->index % 3 === 0 ? 'text-primary-400' : ($loop->index % 3 === 1 ? 'text-emerald-400' : 'text-purple-400') }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-white">{{ \Illuminate\Support\Str::startsWith($className, 'Kelas') ? $className : 'Kelas ' . $className }}</h3>
+                                    <p class="text-xs text-slate-500">{{ $classItems->count() }} item</p>
+                                </div>
+                            </div>
+                            <div class="flex-1 h-px bg-gradient-to-r {{ $loop->index % 3 === 0 ? 'from-primary-500/30' : ($loop->index % 3 === 1 ? 'from-emerald-500/30' : 'from-purple-500/30') }} to-transparent"></div>
+                        </div>
+
+                        {{-- Carousel Slider with Side Previews --}}
+                        <div class="gallery-carousel relative" 
+                             x-data="{
+                                 current: 0,
+                                 total: {{ $classItems->count() }},
+                                 direction: 'right',
+                                 isAnimating: false,
+                                 next() { 
+                                     if (this.isAnimating) return;
+                                     this.direction = 'right';
+                                     this.isAnimating = true;
+                                     this.current = (this.current + 1) % this.total;
+                                     setTimeout(() => this.isAnimating = false, 500);
+                                 },
+                                 prev() { 
+                                     if (this.isAnimating) return;
+                                     this.direction = 'left';
+                                     this.isAnimating = true;
+                                     this.current = (this.current - 1 + this.total) % this.total;
+                                     setTimeout(() => this.isAnimating = false, 500);
+                                 },
+                                 goTo(idx) { 
+                                     if (this.isAnimating || idx === this.current) return;
+                                     this.direction = idx > this.current ? 'right' : 'left';
+                                     this.isAnimating = true;
+                                     this.current = idx;
+                                     setTimeout(() => this.isAnimating = false, 500);
+                                 },
+                                 getPrev() { return (this.current - 1 + this.total) % this.total; },
+                                 getNext() { return (this.current + 1) % this.total; },
+                                 getItemIndex(offset) {
+                                     return (this.current + offset + this.total) % this.total;
+                                 }
+                             }"
+                             wire:ignore
+                        >
+                            {{-- Carousel Track --}}
+                            <div class="carousel-viewport max-w-6xl mx-auto px-4 sm:px-8">
+                                <div class="carousel-track flex items-center justify-center gap-3 sm:gap-5">
+                                    
+                                    {{-- Previous Slide (Left Preview) --}}
+                                    @if($classItems->count() > 1)
+                                    <div class="carousel-side-slide hidden sm:block flex-shrink-0 w-[18%] lg:w-[22%] cursor-pointer transition-all duration-500 ease-out"
+                                         @click="prev()"
+                                         :class="isAnimating ? 'pointer-events-none' : ''"
+                                    >
+                                        @foreach($classItems as $item)
+                                            <div x-show="getPrev() === {{ $loop->index }}" 
+                                                 x-transition:enter="transition ease-out duration-500"
+                                                 x-transition:enter-start="opacity-0 -translate-x-8"
+                                                 x-transition:enter-end="opacity-100 translate-x-0"
+                                                 class="carousel-side-frame"
                                             >
-                                        @else
-                                            <img
-                                                src="{{ asset('storage/' . $item->file_path) }}"
-                                                alt="{{ $item->title }}"
-                                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                                loading="lazy"
-                                            >
-                                        @endif
-                                    @else
-                                        @if($item->isGoogleDrive())
-                                            <img
-                                                src="{{ $item->getGoogleDriveThumbnailUrl() }}"
-                                                alt="{{ $item->title }}"
-                                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                                loading="lazy"
-                                                referrerpolicy="no-referrer"
-                                            >
-                                        @else
-                                            <video
-                                                src="{{ asset('storage/' . $item->file_path) }}"
-                                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                                preload="metadata"
-                                                muted
-                                            ></video>
-                                        @endif
-                                        {{-- Video Play Icon --}}
-                                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary-500/20 backdrop-blur-md flex items-center justify-center border border-primary-400/50 shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-all duration-500">
-                                                <svg class="w-8 h-8 sm:w-10 sm:h-10 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                                <div class="relative bg-gradient-to-br from-slate-700/60 via-slate-800/60 to-slate-700/60 p-1 sm:p-1.5 rounded-xl shadow-lg shadow-black/30">
+                                                    <div class="bg-slate-800/40 p-0.5 rounded-lg border border-slate-600/20">
+                                                        <div class="relative rounded-md overflow-hidden aspect-[16/10] bg-slate-900 opacity-50 hover:opacity-70 transition-opacity duration-300">
+                                                            @if($item->isPhoto())
+                                                                @if($item->isGoogleDrive())
+                                                                    <img src="{{ $item->getDisplayUrl() }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
+                                                                @else
+                                                                    <img src="{{ asset('storage/' . $item->file_path) }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy">
+                                                                @endif
+                                                            @else
+                                                                @if($item->isGoogleDrive())
+                                                                    <img src="{{ $item->getGoogleDriveThumbnailUrl() }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
+                                                                @else
+                                                                    <video src="{{ asset('storage/' . $item->file_path) }}" class="w-full h-full object-cover" preload="metadata" muted></video>
+                                                                @endif
+                                                                <div class="absolute inset-0 flex items-center justify-center">
+                                                                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                                                                        <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                                                    </div>
+                                                                </div>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
+                                        @endforeach
+                                    </div>
                                     @endif
 
-                                    {{-- Bottom Dark Overlay for Text --}}
-                                    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent opacity-80 z-10"></div>
+                                    {{-- Main Active Slide (Center) --}}
+                                    <div class="carousel-main-slide flex-shrink-0 w-full sm:w-[56%] lg:w-[52%]">
+                                        <div class="relative group">
+                                            {{-- Frame Outer Glow --}}
+                                            <div class="absolute -inset-3 bg-gradient-to-br {{ $loop->index % 3 === 0 ? 'from-primary-500/20 via-transparent to-primary-500/10' : ($loop->index % 3 === 1 ? 'from-emerald-500/20 via-transparent to-emerald-500/10' : 'from-purple-500/20 via-transparent to-purple-500/10') }} rounded-2xl blur-xl opacity-60 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-                                    {{-- Type Badge (top-right) --}}
-                                    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-1.5 text-xs sm:text-sm font-bold uppercase tracking-widest rounded-full shadow-lg {{ $item->isPhoto() ? 'bg-emerald-500/90 text-white shadow-emerald-500/20' : 'bg-purple-500/90 text-white shadow-purple-500/20' }}">
-                                            {{ $item->type }}
-                                        </span>
+                                            {{-- Frame Border - Flatter/Gepeng --}}
+                                            <div class="relative bg-gradient-to-br from-slate-700/80 via-slate-800/80 to-slate-700/80 p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-2xl shadow-black/50">
+                                                {{-- Inner Frame --}}
+                                                <div class="bg-gradient-to-br from-slate-800/40 to-slate-900/60 p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-slate-600/30">
+                                                    {{-- Image Container - Flatter aspect ratio --}}
+                                                    <div class="relative rounded-md sm:rounded-lg overflow-hidden aspect-[16/10] bg-slate-900">
+                                                        @foreach($classItems as $item)
+                                                            <div 
+                                                                x-show="current === {{ $loop->index }}"
+                                                                x-transition:enter="transition ease-out duration-500"
+                                                                x-transition:enter-start="opacity-0"
+                                                                x-transition:enter-end="opacity-100"
+                                                                x-transition:leave="transition ease-in duration-300"
+                                                                x-transition:leave-start="opacity-100"
+                                                                x-transition:leave-end="opacity-0"
+                                                                class="absolute inset-0 cursor-pointer"
+                                                                wire:click="openLightbox({{ $item->id }})"
+                                                            >
+                                                                @if($item->isPhoto())
+                                                                    @if($item->isGoogleDrive())
+                                                                        <img
+                                                                            src="{{ $item->getDisplayUrl() }}"
+                                                                            alt="{{ $item->title }}"
+                                                                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                                                                            loading="lazy"
+                                                                            referrerpolicy="no-referrer"
+                                                                            onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22720%22><rect fill=%22%231e293b%22 width=%221280%22 height=%22720%22/><text fill=%22%2394a3b8%22 font-size=%2220%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22>Gagal memuat gambar</text></svg>';"
+                                                                        >
+                                                                    @else
+                                                                        <img
+                                                                            src="{{ asset('storage/' . $item->file_path) }}"
+                                                                            alt="{{ $item->title }}"
+                                                                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                                                                            loading="lazy"
+                                                                        >
+                                                                    @endif
+                                                                @else
+                                                                    @if($item->isGoogleDrive())
+                                                                        <img
+                                                                            src="{{ $item->getGoogleDriveThumbnailUrl() }}"
+                                                                            alt="{{ $item->title }}"
+                                                                            class="w-full h-full object-cover"
+                                                                            loading="lazy"
+                                                                            referrerpolicy="no-referrer"
+                                                                        >
+                                                                    @else
+                                                                        <video
+                                                                            src="{{ asset('storage/' . $item->file_path) }}"
+                                                                            class="w-full h-full object-cover"
+                                                                            preload="metadata"
+                                                                            muted
+                                                                        ></video>
+                                                                    @endif
+                                                                    {{-- Video Play Icon --}}
+                                                                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                                                                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary-500/20 backdrop-blur-md flex items-center justify-center border border-primary-400/50 shadow-lg shadow-primary-500/30">
+                                                                            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                                                        </div>
+                                                                    </div>
+                                                                @endif
+
+                                                                {{-- Bottom Gradient Overlay --}}
+                                                                <div class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-10"></div>
+
+                                                                {{-- Type Badge --}}
+                                                                <div class="absolute top-2 right-2 sm:top-3 sm:right-3 z-20">
+                                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest rounded-full shadow-lg {{ $item->isPhoto() ? 'bg-emerald-500/90 text-white' : 'bg-purple-500/90 text-white' }}">
+                                                                        {{ $item->type }}
+                                                                    </span>
+                                                                </div>
+
+                                                                {{-- Google Drive Badge --}}
+                                                                @if($item->isGoogleDrive())
+                                                                    <div class="absolute top-2 left-2 sm:top-3 sm:left-3 z-20">
+                                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full shadow-lg bg-blue-500/90 text-white">
+                                                                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M4.433 22l3.091-5.356h12.943L17.376 22H4.433zm6.837-10.2L4.433 2h6.163l6.837 9.8h-6.163zm1.57.9l-3.091 5.356L3.6 7.656l3.091-5.356L12.84 12.7z"/></svg>
+                                                                            Drive
+                                                                        </span>
+                                                                    </div>
+                                                                @endif
+
+                                                                {{-- Info at Bottom --}}
+                                                                <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 z-20">
+                                                                    <h4 class="text-white text-sm sm:text-base font-bold truncate drop-shadow-lg" title="{{ $item->title }}">{{ $item->title }}</h4>
+                                                                    @if($item->description)
+                                                                        <p class="text-slate-300 text-xs sm:text-sm line-clamp-1 mt-0.5 drop-shadow-md">{{ $item->description }}</p>
+                                                                    @endif
+                                                                    <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                                                                        <span class="inline-flex items-center px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-white bg-emerald-600/80 rounded-md border border-emerald-500/50 backdrop-blur-md">
+                                                                            {{ $item->album }}
+                                                                        </span>
+                                                                        <span class="text-[10px] sm:text-xs text-slate-400 ml-auto bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">{{ $item->created_at->diffForHumans() }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {{-- Navigation Buttons --}}
+                                            @if($classItems->count() > 1)
+                                                <button 
+                                                    @click="prev()" 
+                                                    class="gallery-nav-btn absolute top-1/2 -translate-y-1/2 -left-3 sm:-left-5 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 hover:bg-primary-500 border border-slate-600/50 hover:border-primary-400 flex items-center justify-center text-white shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110 z-30 sm:hidden"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                                                </button>
+                                                <button 
+                                                    @click="next()" 
+                                                    class="gallery-nav-btn absolute top-1/2 -translate-y-1/2 -right-3 sm:-right-5 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 hover:bg-primary-500 border border-slate-600/50 hover:border-primary-400 flex items-center justify-center text-white shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110 z-30 sm:hidden"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                                </button>
+                                            @endif
+                                        </div>
                                     </div>
 
-                                    {{-- Google Drive Badge --}}
-                                    @if($item->isGoogleDrive())
-                                        <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-1.5 text-xs sm:text-sm font-bold rounded-full shadow-lg bg-blue-500/90 text-white shadow-blue-500/20">
-                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4.433 22l3.091-5.356h12.943L17.376 22H4.433zm6.837-10.2L4.433 2h6.163l6.837 9.8h-6.163zm1.57.9l-3.091 5.356L3.6 7.656l3.091-5.356L12.84 12.7z"/></svg>
-                                                Drive
-                                            </span>
-                                        </div>
+                                    {{-- Next Slide (Right Preview) --}}
+                                    @if($classItems->count() > 1)
+                                    <div class="carousel-side-slide hidden sm:block flex-shrink-0 w-[18%] lg:w-[22%] cursor-pointer transition-all duration-500 ease-out"
+                                         @click="next()"
+                                         :class="isAnimating ? 'pointer-events-none' : ''"
+                                    >
+                                        @foreach($classItems as $item)
+                                            <div x-show="getNext() === {{ $loop->index }}" 
+                                                 x-transition:enter="transition ease-out duration-500"
+                                                 x-transition:enter-start="opacity-0 translate-x-8"
+                                                 x-transition:enter-end="opacity-100 translate-x-0"
+                                                 class="carousel-side-frame"
+                                            >
+                                                <div class="relative bg-gradient-to-br from-slate-700/60 via-slate-800/60 to-slate-700/60 p-1 sm:p-1.5 rounded-xl shadow-lg shadow-black/30">
+                                                    <div class="bg-slate-800/40 p-0.5 rounded-lg border border-slate-600/20">
+                                                        <div class="relative rounded-md overflow-hidden aspect-[16/10] bg-slate-900 opacity-50 hover:opacity-70 transition-opacity duration-300">
+                                                            @if($item->isPhoto())
+                                                                @if($item->isGoogleDrive())
+                                                                    <img src="{{ $item->getDisplayUrl() }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
+                                                                @else
+                                                                    <img src="{{ asset('storage/' . $item->file_path) }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy">
+                                                                @endif
+                                                            @else
+                                                                @if($item->isGoogleDrive())
+                                                                    <img src="{{ $item->getGoogleDriveThumbnailUrl() }}" alt="{{ $item->title }}" class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
+                                                                @else
+                                                                    <video src="{{ asset('storage/' . $item->file_path) }}" class="w-full h-full object-cover" preload="metadata" muted></video>
+                                                                @endif
+                                                                <div class="absolute inset-0 flex items-center justify-center">
+                                                                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                                                                        <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                                                    </div>
+                                                                </div>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                     @endif
+                                </div>
 
-                                    {{-- Info at bottom --}}
-                                    <div class="absolute inset-x-0 bottom-0 p-6 sm:p-10 z-20 pb-12 sm:pb-16 flex flex-col justify-end">
-                                        <h3 class="text-white text-2xl sm:text-4xl font-bold truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" title="{{ $item->title }}">{{ $item->title }}</h3>
-                                        @if($item->description)
-                                            <p class="text-slate-300 mt-2 text-sm sm:text-base line-clamp-2 max-w-3xl drop-shadow-md">{{ $item->description }}</p>
-                                        @endif
-                                        <div class="flex flex-wrap items-center gap-3 mt-4">
-                                            <span class="inline-flex items-center px-3 py-1 text-xs sm:text-sm font-semibold text-white bg-primary-600/80 rounded-lg border border-primary-500/50 backdrop-blur-md shadow-lg">
-                                                {{ \Illuminate\Support\Str::startsWith($item->category, 'Kelas') ? $item->category : 'Kelas ' . $item->category }}
-                                            </span>
-                                            <span class="inline-flex items-center px-3 py-1 text-xs sm:text-sm font-semibold text-white bg-emerald-600/80 rounded-lg border border-emerald-500/50 backdrop-blur-md shadow-lg">
-                                                {{ $item->album }}
-                                            </span>
-                                            <span class="text-xs sm:text-sm text-slate-300 ml-auto font-medium bg-black/40 px-3 py-1 rounded-lg backdrop-blur-sm">{{ $item->created_at->diffForHumans() }}</span>
+                                {{-- Photo Counter / Dot Indicators --}}
+                                @if($classItems->count() > 1)
+                                    <div class="flex items-center justify-center gap-3 mt-5">
+                                        <span class="text-xs text-slate-500 font-medium" x-text="(current + 1) + ' / {{ $classItems->count() }}'"></span>
+                                        <div class="flex items-center gap-1.5">
+                                            @foreach($classItems as $item)
+                                                <button 
+                                                    @click="goTo({{ $loop->index }})"
+                                                    class="rounded-full transition-all duration-300"
+                                                    :class="current === {{ $loop->index }} ? 'w-6 h-2 bg-primary-400' : 'w-2 h-2 bg-slate-600 hover:bg-slate-500'"
+                                                ></button>
+                                            @endforeach
                                         </div>
                                     </div>
-                                </div>
+                                @endif
                             </div>
-                        @empty
-                            <div class="swiper-slide w-full aspect-video flex flex-col items-center justify-center bg-slate-900 border-2 border-dashed border-slate-700/50 rounded-[2rem]">
-                                <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-slate-800/50 flex items-center justify-center border border-slate-700/50">
-                                    <svg class="w-12 h-12 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                </div>
-                                <h3 class="text-3xl font-serif font-semibold text-white">Belum Ada Kenangan</h3>
-                                <p class="text-slate-400 mt-2 text-lg">Pilih filter lain atau tambah galeri baru.</p>
-                            </div>
-                        @endforelse
+                        </div>
                     </div>
-
-                    {{-- Navigation Buttons (Now inside the container and smaller/cleaner) --}}
-                    @if(count($items) > 1)
-                    <div class="swiper-button-prev !text-white !w-12 !h-12 !bg-black/30 hover:!bg-primary-500 hover:!scale-110 !rounded-full !backdrop-blur-md transition-all duration-300 shadow-xl border border-white/20 after:!text-sm !left-4 sm:!left-6 z-30"></div>
-                    <div class="swiper-button-next !text-white !w-12 !h-12 !bg-black/30 hover:!bg-primary-500 hover:!scale-110 !rounded-full !backdrop-blur-md transition-all duration-300 shadow-xl border border-white/20 after:!text-sm !right-4 sm:!right-6 z-30"></div>
-                    @endif
-                    
-                    {{-- Pagination Dots (Now inside the bottom edge) --}}
-                    <div class="swiper-pagination !bottom-4 sm:!bottom-6 z-30"></div>
-                </div>
-            </div>
-            </div>
-
-            {{-- Pagination --}}
-            {{-- Custom Animated Pagination --}}
-            <div class="w-full">
-                {{ $items->onEachSide(1)->links('livewire.custom-pagination') }}
+                @empty
+                    <div class="flex flex-col items-center justify-center py-20">
+                        <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-slate-800/50 flex items-center justify-center border border-slate-700/50">
+                            <svg class="w-12 h-12 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h3 class="text-2xl font-serif font-semibold text-white">Belum Ada Kenangan</h3>
+                        <p class="text-slate-400 mt-2 text-sm">Pilih filter lain atau tambah galeri baru.</p>
+                    </div>
+                @endforelse
             </div>
         </div>
     </section>
